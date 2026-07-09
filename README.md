@@ -9,5 +9,3 @@ Elle compare les différentes formes de préparation (infusion, décoction, tein
 
 Étape 3 – Recette détaillée
 Une fois la forme galénique sélectionnée, l'IA génère une recette complète, précise et détaillée, avec les quantités, le matériel nécessaire, les étapes de fabrication, les conditions de conservation et les conseils d'utilisation.
-
-Je te suggère également de remplacer « avis médical » par « analyse des ingrédients » ou « évaluation phytothérapeutique ». Le terme avis médical peut laisser entendre que l'IA se substitue à un médecin, ce qui n'est pas approprié. Cette formulation est à la fois plus précise et plus rassurante pour les utilisateurs.
