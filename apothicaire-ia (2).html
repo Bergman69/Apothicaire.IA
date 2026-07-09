@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Apothicaire IA — Formulateur galéniste & phytothérapie</title>
+<style>
+  /* ── Reset & base ── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --green-50:  #EAF3DE;
+    --green-100: #C0DD97;
+    --green-200: #97C459;
+    --green-600: #3B6D11;
+    --green-800: #27500A;
+    --green-900: #173404;
+    --amber-50:  #FAEEDA;
+    --amber-600: #854F0B;
+    --amber-800: #633806;
+    --gray-50:   #F7F7F5;
+    --gray-100:  #EFEFEB;
+    --gray-200:  #DDDDD8;
+    --gray-400:  #9B9B95;
+    --gray-600:  #5F5E5A;
+    --gray-800:  #2C2C2A;
+    --gray-900:  #1A1A18;
+    --red-50:    #FCEBEB;
+    --red-600:   #A32D2D;
+    --surface:   #FFFFFF;
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--gray-50);
+    color: var(--gray-800);
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ── Top nav ── */
+  nav {
+    background: var(--surface);
+    border-bottom: 1px solid var(--gray-200);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 60px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .nav-brand { display: flex; align-items: center; gap: 12px; }
+  .nav-logo {
+    width: 36px; height: 36px;
+    background: var(--green-600);
+    border-radius: var(--radius-sm);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .nav-logo svg { width: 18px; height: 18px; stroke: #fff; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .nav-name { font-size: 16px; font-weight: 600; color: var(--gray-900); letter-spacing: -0.3px; }
+  .nav-tag { font-size: 11px; color: var(--gray-400); margin-top: 1px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .nav-badge {
+    font-size: 11px; padding: 3px 10px;
+    border-radius: 20px;
+    background: var(--green-50); color: var(--green-800);
+    border: 1px solid var(--green-100);
+    font-weight: 500;
+  }
+
+  /* ── Hero ── */
+  .hero {
+    background: var(--surface);
+    border-bottom: 1px solid var(--gray-200);
+    padding: 3rem 2rem 2.5rem;
+    text-align: center;
+  }
+  .hero-eyebrow {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12px; font-weight: 500;
+    color: var(--green-600);
+    background: var(--green-50);
+    border: 1px solid var(--green-100);
+    border-radius: 20px;
+    padding: 4px 12px;
+    margin-bottom: 1.25rem;
+    text-transform: uppercase; letter-spacing: 0.06em;
+  }
+  .hero h1 { font-size: 2rem; font-weight: 700; color: var(--gray-900); letter-spacing: -0.5px; margin-bottom: 0.75rem; }
+  .hero p { font-size: 16px; color: var(--gray-600); max-width: 520px; margin: 0 auto; line-height: 1.7; }
+  .hero-stats { display: flex; justify-content: center; gap: 2rem; margin-top: 2rem; }
+  .stat { text-align: center; }
+  .stat-num { font-size: 22px; font-weight: 700; color: var(--green-600); }
+  .stat-label { font-size: 12px; color: var(--gray-400); margin-top: 2px; }
+
+  /* ── Main layout ── */
+  .main { max-width: 860px; margin: 0 auto; padding: 2.5rem 1.5rem; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-lg);
+    padding: 1.75rem;
+    margin-bottom: 1.25rem;
+  }
+  .card-title {
+    font-size: 12px; font-weight: 600;
+    color: var(--gray-400);
+    text-transform: uppercase; letter-spacing: 0.08em;
+    margin-bottom: 1.25rem;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .card-title-num {
+    width: 20px; height: 20px;
+    background: var(--green-600); color: #fff;
+    border-radius: 50%;
+    font-size: 11px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* ── API key input ── */
+  .apikey-block {
+    display: flex; gap: 10px; align-items: center;
+    background: var(--gray-50);
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-md);
+    padding: 10px 14px;
+    margin-bottom: 1.25rem;
+  }
+  .apikey-block svg { width: 16px; height: 16px; stroke: var(--gray-400); fill: none; stroke-width: 1.8; flex-shrink: 0; }
+  .apikey-block input {
+    flex: 1; border: none; background: transparent;
+    font-size: 13px; font-family: monospace;
+    color: var(--gray-800); outline: none;
+  }
+  .apikey-block input::placeholder { color: var(--gray-400); font-family: system-ui, sans-serif; }
+  .apikey-tip { font-size: 12px; color: var(--gray-400); margin-top: 6px; }
+  .apikey-tip a { color: var(--green-600); text-decoration: none; }
+  .apikey-tip a:hover { text-decoration: underline; }
+
+  /* ── Formes galéniques ── */
+  .forme-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 10px;
+  }
+  .forme-card {
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+    cursor: pointer;
+    background: var(--surface);
+    transition: border-color 0.15s, background 0.15s;
+    user-select: none;
+  }
+  .forme-card:hover { border-color: var(--green-100); background: var(--green-50); }
+  .forme-card.active { border-color: var(--green-600); background: var(--green-50); }
+  .forme-card .fc-icon {
+    width: 34px; height: 34px;
+    background: var(--gray-100);
+    border-radius: var(--radius-sm);
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 10px;
+    transition: background 0.15s;
+  }
+  .forme-card.active .fc-icon { background: var(--green-100); }
+  .forme-card .fc-icon svg { width: 17px; height: 17px; stroke: var(--gray-600); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .forme-card.active .fc-icon svg { stroke: var(--green-600); }
+  .fc-name { font-size: 13px; font-weight: 600; color: var(--gray-800); }
+  .forme-card.active .fc-name { color: var(--green-800); }
+  .fc-desc { font-size: 11px; color: var(--gray-400); margin-top: 3px; line-height: 1.4; }
+
+  /* ── Form fields ── */
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+  @media (max-width: 520px) { .field-row { grid-template-columns: 1fr; } }
+
+  label.field-label { display: block; font-size: 12px; font-weight: 600; color: var(--gray-600); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.05em; }
+
+  select, textarea {
+    width: 100%;
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    font-size: 14px;
+    font-family: inherit;
+    color: var(--gray-800);
+    background: var(--surface);
+    appearance: none;
+    transition: border-color 0.15s;
+  }
+  select:focus, textarea:focus { outline: none; border-color: var(--green-600); box-shadow: 0 0 0 3px rgba(59,109,17,0.1); }
+  textarea { resize: vertical; min-height: 100px; line-height: 1.6; }
+  ::placeholder { color: var(--gray-400); }
+
+  .select-wrap { position: relative; }
+  .select-wrap::after {
+    content: '';
+    position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+    width: 0; height: 0;
+    border-left: 4px solid transparent;
+    border-right: 4px solid transparent;
+    border-top: 5px solid var(--gray-400);
+    pointer-events: none;
+  }
+
+  /* ── CTA ── */
+  .cta-row { display: flex; gap: 10px; margin-top: 1.5rem; }
+  .btn-main {
+    flex: 1; padding: 13px 20px;
+    background: var(--green-600); color: #fff;
+    border: none; border-radius: var(--radius-md);
+    font-size: 15px; font-weight: 600;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    transition: background 0.15s;
+  }
+  .btn-main:hover { background: var(--green-800); }
+  .btn-main:disabled { background: var(--gray-200); color: var(--gray-400); cursor: not-allowed; }
+  .btn-main svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .btn-secondary {
+    padding: 13px 16px;
+    background: transparent; color: var(--gray-600);
+    border: 1px solid var(--gray-200); border-radius: var(--radius-md);
+    font-size: 14px; cursor: pointer;
+    transition: border-color 0.15s, color 0.15s;
+  }
+  .btn-secondary:hover { border-color: var(--gray-400); color: var(--gray-800); }
+
+  /* ── Quick examples ── */
+  .quick-title { font-size: 12px; font-weight: 600; color: var(--gray-400); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 10px; }
+  .quick-list { display: flex; flex-wrap: wrap; gap: 8px; }
+  .quick-btn {
+    font-size: 13px; padding: 6px 13px;
+    border-radius: 20px;
+    border: 1px solid var(--gray-200);
+    background: var(--surface); color: var(--gray-600);
+    cursor: pointer; transition: all 0.15s;
+  }
+  .quick-btn:hover { border-color: var(--green-600); color: var(--green-600); background: var(--green-50); }
+
+  /* ── Result ── */
+  .result-wrap { margin-top: 1.75rem; }
+  .result-card {
+    background: var(--surface);
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+  .result-head {
+    background: var(--green-50);
+    border-bottom: 1px solid var(--green-100);
+    padding: 14px 20px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .result-head-icon {
+    width: 32px; height: 32px;
+    background: var(--green-600);
+    border-radius: var(--radius-sm);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .result-head-icon svg { width: 16px; height: 16px; stroke: #fff; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .result-head-text { flex: 1; }
+  .result-head-title { font-size: 14px; font-weight: 600; color: var(--green-800); }
+  .result-head-sub { font-size: 12px; color: var(--green-600); margin-top: 1px; }
+  .result-badge {
+    font-size: 11px; padding: 3px 9px;
+    border-radius: 20px;
+    background: var(--surface); color: var(--green-600);
+    border: 1px solid var(--green-100);
+    font-weight: 500;
+  }
+  .result-body { padding: 1.5rem 1.75rem; }
+  .result-text { font-size: 14px; color: var(--gray-800); line-height: 1.85; white-space: pre-wrap; }
+  .result-text strong { color: var(--green-800); font-weight: 600; }
+
+  .empty-result {
+    padding: 3rem 1.5rem; text-align: center;
+    background: var(--surface);
+    border: 1px dashed var(--gray-200);
+    border-radius: var(--radius-lg);
+    color: var(--gray-400);
+  }
+  .empty-result svg { width: 36px; height: 36px; stroke: var(--gray-200); fill: none; stroke-width: 1.5; margin-bottom: 12px; }
+  .empty-result p { font-size: 14px; line-height: 1.6; }
+
+  .loading-result {
+    padding: 2rem 1.5rem;
+    background: var(--surface);
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-lg);
+    display: flex; align-items: center; gap: 12px;
+    color: var(--gray-600); font-size: 14px;
+  }
+  .spinner {
+    width: 20px; height: 20px; flex-shrink: 0;
+    border: 2px solid var(--green-100);
+    border-top-color: var(--green-600);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── Error / warning ── */
+  .alert {
+    padding: 12px 16px; border-radius: var(--radius-md);
+    display: flex; gap: 10px; align-items: flex-start;
+    margin-top: 1rem; font-size: 13px; line-height: 1.5;
+  }
+  .alert-warn { background: var(--amber-50); border: 1px solid #FAC775; color: var(--amber-800); }
+  .alert-err  { background: var(--red-50);   border: 1px solid #F09595; color: var(--red-600); }
+  .alert svg  { width: 15px; height: 15px; flex-shrink: 0; margin-top: 1px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* ── Footer ── */
+  footer {
+    text-align: center; padding: 2rem 1.5rem;
+    border-top: 1px solid var(--gray-200);
+    font-size: 12px; color: var(--gray-400);
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">
+    <div class="nav-logo">
+      <svg viewBox="0 0 24 24"><path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 1-2-2V9m0 0h18"/></svg>
+    </div>
+    <div>
+      <div class="nav-name">Apothicaire IA</div>
+      <div class="nav-tag">Formulateur galéniste & phytothérapie</div>
+    </div>
+  </div>
+  <span class="nav-badge">Expert IA — Anthropic</span>
+</nav>
+
+<div class="hero">
+  <div class="hero-eyebrow">
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+    Officine numérique
+  </div>
+  <h1>Formulations galéniques sur mesure</h1>
+  <p>Décoctions, teintures mères, gélules, crèmes, macérats — chaque préparation formulée avec rigueur scientifique et savoir-faire officinal.</p>
+  <div class="hero-stats">
+    <div class="stat"><div class="stat-num">8</div><div class="stat-label">Formes galéniques</div></div>
+    <div class="stat"><div class="stat-num">500+</div><div class="stat-label">Plantes médicinales</div></div>
+    <div class="stat"><div class="stat-num">IA</div><div class="stat-label">Expert clinicien</div></div>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- Clé API -->
+  <div class="card">
+    <div class="card-title">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      Configuration API
+    </div>
+    <div class="apikey-block">
+      <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+      <input type="password" id="apiKey" placeholder="sk-ant-api03-…  Collez votre clé API Anthropic ici" autocomplete="off" />
+    </div>
+    <p class="apikey-tip">Obtenez votre clé sur <a href="https://console.anthropic.com/settings/keys" target="_blank">console.anthropic.com</a> — elle n'est jamais envoyée ailleurs qu'à l'API Anthropic.</p>
+  </div>
+
+  <!-- Forme galénique -->
+  <div class="card">
+    <div class="card-title"><span class="card-title-num">1</span> Forme galénique</div>
+    <div class="forme-grid" id="formeGrid">
+
+      <div class="forme-card" data-val="décoction">
+        <div class="fc-icon"><svg viewBox="0 0 24 24"><path d="M12 2c-4 0-6 3-6 6 0 4 2 7 6 9 4-2 6-5 6-9 0-3-2-6-6-6z"/><line x1="12" y1="17" x2="12" y2="21"/><line x1="9" y1="21" x2="15" y2="21"/></svg></div>
+        <div class="fc-name">Décoction</div>
+        <div class="fc-desc">Racines, écorces, graines</div>
+      </div>
+
+      <div class="forme-card" data-val="infusion">
+        <div class="fc-icon"><svg viewBox="0 0 24 24"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V8z"/><line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/></svg></div>
+        <div class="fc-name">Infusion</div>
+        <div class="fc-desc">Fleurs, feuilles délicates</div>
+      </div>
+
+      <div class="forme-card" data-val="teinture mère">
+        <div class="fc-icon"><svg viewBox="0 0 24 24"><line x1="9" y1="3" x2="15" y2="3"/><path d="M10 3L6 9l6 11 6-11-4-6"/><line x1="6" y1="9" x2="18" y2="9"/></svg></div>
+        <div class="fc-name">Teinture mère</div>
+        <div class="fc-desc">Extraction hydroalcoolique</div>
+      </div>
+
+      <div class="forme-card" data-val="gélule">
+        <div class="fc-icon"><svg viewBox="0 0 24 24"><path d="M10.5 20H4a2 2 0 0 1-2-2V5c0-1.1.9-2 2-2h3.93a2 2 0 0 1 1.66.9l.82 1.2a2 2 0 0 0 1.66.9H20a2 2 0 0 1 2 2v2"/><circle cx="18" cy="18" r="3"/><line x1="18" y1="15" x2="18" y2="21"/><line x1="15" y1="18" x2="21" y2="18"/></svg></div>
+        <div class="fc-name">Gélule</div>
+        <div class="fc-desc">Poudres et extraits secs</div>
+      </div>
+
+      <div class="forme-card" data-val="crème">
+        <div class="fc-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+        <div class="fc-name">Crème</div>
+        <div class="fc-desc">Émulsion topique</div>
+      </div>
+
+      <div class="forme-card" data-val="macérât huileux">
+        <div class="fc-icon"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 1 7 7c0 5.25-7 13-7 13S5 14.25 5 9a7 7 0 0 1 7-7z"/><circle cx="12" cy="9" r="2.5"/></svg></div>
+        <div class="fc-name">Macérât huileux</div>
+        <div class="fc-desc">Infusion à froid dans l'huile</div>
+      </div>
+
+      <div class="forme-card" data-val="sirop">
+        <div class="fc-icon"><svg viewBox="0 0 24 24"><path d="M8 3v1a4 4 0 0 0 8 0V3"/><path d="M5 3h14v2a7 7 0 0 1-14 0V3z"/><path d="M5 12h14"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></div>
+        <div class="fc-name">Sirop</div>
+        <div class="fc-desc">Miel, sucre ou glycérine</div>
+      </div>
+
+      <div class="forme-card" data-val="cataplasme">
+        <div class="fc-icon"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M12 6v12M2 12h20"/></svg></div>
+        <div class="fc-name">Cataplasme</div>
+        <div class="fc-desc">Application locale pâteuse</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Profil patient -->
+  <div class="card">
+    <div class="card-title"><span class="card-title-num">2</span> Profil patient et indication</div>
+    <div class="field-row">
+      <div>
+        <label class="field-label">Tranche d'âge</label>
+        <div class="select-wrap">
+          <select id="selAge">
+            <option value="">Sélectionner…</option>
+            <option value="enfant (3-12 ans)">Enfant (3–12 ans)</option>
+            <option value="adolescent (12-18 ans)">Adolescent (12–18 ans)</option>
+            <option value="adulte">Adulte</option>
+            <option value="personne âgée (65+ ans)">Senior (65+ ans)</option>
+            <option value="femme enceinte">Femme enceinte</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <label class="field-label">Système ciblé</label>
+        <div class="select-wrap">
+          <select id="selCible">
+            <option value="">Sélectionner…</option>
+            <option value="nerveux et émotionnel">Nerveux / émotionnel</option>
+            <option value="digestif">Digestif</option>
+            <option value="respiratoire">Respiratoire</option>
+            <option value="cutané et dermatologique">Cutané / dermatologique</option>
+            <option value="ostéo-articulaire">Ostéo-articulaire</option>
+            <option value="immunitaire">Immunitaire</option>
+            <option value="hormonal et féminin">Hormonal / féminin</option>
+            <option value="circulatoire et vasculaire">Circulatoire / vasculaire</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <label class="field-label">Symptôme ou objectif thérapeutique</label>
+    <textarea id="txtSymptome" placeholder="Décrivez précisément le symptôme ou l'objectif… ex : insomnie liée au stress avec réveils nocturnes fréquents, chez un adulte anxieux sans traitement en cours"></textarea>
+
+    <div class="cta-row">
+      <button class="btn-main" id="btnFormule" onclick="formuler()">
+        <svg viewBox="0 0 24 24"><path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 1-2-2V9m0 0h18"/></svg>
+        Générer la formulation galénique
+      </button>
+      <button class="btn-secondary" onclick="resetAll()">Réinitialiser</button>
+    </div>
+  </div>
+
+  <!-- Exemples rapides -->
+  <div class="card" style="padding: 1.25rem 1.75rem;">
+    <div class="quick-title">Cas cliniques types — cliquez pour pré-remplir</div>
+    <div class="quick-list">
+      <button class="quick-btn" onclick="setEx('insomnie avec anxiété et réveils nocturnes fréquents','teinture mère','adulte','nerveux et émotionnel')">Insomnie anxieuse</button>
+      <button class="quick-btn" onclick="setEx('eczéma sec et prurigineux chronique','crème','adulte','cutané et dermatologique')">Eczéma chronique</button>
+      <button class="quick-btn" onclick="setEx('toux sèche et bronches irritées','sirop','enfant (3-12 ans)','respiratoire')">Toux sèche enfant</button>
+      <button class="quick-btn" onclick="setEx('douleurs articulaires du genou post-effort','cataplasme','adulte','ostéo-articulaire')">Douleurs articulaires</button>
+      <button class="quick-btn" onclick="setEx('digestion lente avec ballonnements et crampes abdominales','décoction','adulte','digestif')">Digestion difficile</button>
+      <button class="quick-btn" onclick="setEx('fatigue immunitaire récurrente en période hivernale','gélule','adulte','immunitaire')">Défenses hivernales</button>
+      <button class="quick-btn" onclick="setEx('syndrome prémenstruel avec douleurs et irritabilité','infusion','adulte','hormonal et féminin')">Syndrome prémenstruel</button>
+      <button class="quick-btn" onclick="setEx('peau sèche et déshydratée, cicatrices légères','macérât huileux','adulte','cutané et dermatologique')">Peau sèche &amp; cicatrices</button>
+    </div>
+  </div>
+
+  <!-- Résultat -->
+  <div class="result-wrap" id="resultWrap">
+    <div class="empty-result">
+      <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 5v5l3 3"/></svg>
+      <p>Votre formulation galénique apparaîtra ici.<br>Renseignez le formulaire ci-dessus et cliquez sur "Générer".</p>
+    </div>
+  </div>
+
+  <div class="alert alert-warn" style="margin-top:1.5rem">
+    <svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+    <span>Les formulations proposées sont à titre informatif et pédagogique. Elles ne remplacent pas l'avis d'un médecin, pharmacien ou phytothérapeute qualifié. Consultez un professionnel de santé pour tout problème médical persistant.</span>
+  </div>
+
+</div>
+
+<footer>
+  Apothicaire IA &mdash; Formulateur galéniste &amp; phytothérapie &mdash; Propulsé par Claude (Anthropic)
+</footer>
+
+<script>
+var selectedForme = '';
+
+document.querySelectorAll('.forme-card').forEach(function(card) {
+  card.addEventListener('click', function() {
+    document.querySelectorAll('.forme-card').forEach(function(c) { c.classList.remove('active'); });
+    card.classList.add('active');
+    selectedForme = card.getAttribute('data-val');
+  });
+});
+
+function setEx(symptome, forme, age, cible) {
+  document.getElementById('txtSymptome').value = symptome;
+  document.getElementById('selAge').value = age;
+  document.getElementById('selCible').value = cible;
+  document.querySelectorAll('.forme-card').forEach(function(c) { c.classList.remove('active'); });
+  selectedForme = forme;
+  document.querySelectorAll('.forme-card').forEach(function(c) {
+    if (c.getAttribute('data-val') === forme) c.classList.add('active');
+  });
+  document.getElementById('resultWrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function resetAll() {
+  selectedForme = '';
+  document.querySelectorAll('.forme-card').forEach(function(c) { c.classList.remove('active'); });
+  document.getElementById('txtSymptome').value = '';
+  document.getElementById('selAge').value = '';
+  document.getElementById('selCible').value = '';
+  document.getElementById('resultWrap').innerHTML = '<div class="empty-result"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 5v5l3 3"/></svg><p>Votre formulation galénique apparaîtra ici.<br>Renseignez le formulaire ci-dessus et cliquez sur "Générer".</p></div>';
+}
+
+function escHtml(t) {
+  return t
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+}
+
+async function formuler() {
+  var apiKey = document.getElementById('apiKey').value.trim();
+  var symptome = document.getElementById('txtSymptome').value.trim();
+
+  if (!apiKey) {
+    document.getElementById('apiKey').focus();
+    showErr('Veuillez saisir votre clé API Anthropic avant de générer une formulation.');
+    return;
+  }
+  if (!symptome) {
+    document.getElementById('txtSymptome').focus();
+    showErr('Veuillez décrire le symptôme ou l\'objectif thérapeutique.');
+    return;
+  }
+
+  var age = document.getElementById('selAge').value;
+  var cible = document.getElementById('selCible').value;
+  var forme = selectedForme || 'forme au choix du galéniste (la plus adaptée à l\'indication)';
+
+  var btn = document.getElementById('btnFormule');
+  btn.disabled = true;
+
+  document.getElementById('resultWrap').innerHTML =
+    '<div class="loading-result"><div class="spinner"></div><span>Formulation en cours par votre galéniste IA — veuillez patienter…</span></div>';
+
+  var contexte = 'Forme galénique demandée : ' + forme + '.';
+  if (age) contexte += '\nProfil patient : ' + age + '.';
+  if (cible) contexte += '\nSystème ciblé : ' + cible + '.';
+  contexte += '\nIndication clinique : ' + symptome + '.';
+
+  var systemPrompt = [
+    'Tu es un galéniste expert et phytothérapeute clinicien avec 30 ans de pratique officinale.',
+    'Tu maîtrises : la phytothérapie traditionnelle et moderne, la galénisterie (décoctions, infusions, teintures mères TM, gélules, crèmes, macérats huileux, sirops, cataplasmes), les synergies inter-plantes, les posologies adaptées au profil patient, et toutes les contre-indications.',
+    '',
+    'Structure OBLIGATOIRE de ta réponse (utilise exactement ces titres en gras) :',
+    '',
+    '**Plantes sélectionnées**',
+    'Pour chaque plante : Nom commun (Nom latin) — Principaux principes actifs — Rôle thérapeutique dans la formule.',
+    '',
+    '**Formule officinale**',
+    'Proportions exactes prêtes à l\'officine : grammes, mL ou pourcentages. Indique le rendement total (ex : pour 200 mL, pour 60 gélules…).',
+    '',
+    '**Préparation étape par étape**',
+    'Instructions détaillées et précises : matériel nécessaire, températures, durées, techniques. Accessibles à un non-professionnel.',
+    '',
+    '**Posologie et cure**',
+    'Dose précise, fréquence journalière, durée de la cure, moment de prise optimal, conservation de la préparation.',
+    '',
+    '**Précautions et contre-indications**',
+    'Interactions médicamenteuses connues, populations à risque, effets indésirables possibles, signes d\'alerte.',
+    '',
+    '**Conseil du galéniste**',
+    'Une astuce pratique, une synergie complémentaire ou un conseil de terrain pour optimiser l\'efficacité.',
+    '',
+    'Réponds TOUJOURS en français. Style professionnel d\'officine, rigoureux et précis. Pas de mise en garde répétitive inutile.',
+  ].join('\n');
+
+  try {
+    var response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01'
+      },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-6',
+        max_tokens: 1500,
+        system: systemPrompt,
+        messages: [{ role: 'user', content: contexte }]
+      })
+    });
+
+    var data = await response.json();
+
+    if (!response.ok) {
+      var msg = (data.error && data.error.message) ? data.error.message : 'Erreur HTTP ' + response.status;
+      throw new Error(msg);
+    }
+
+    var text = '';
+    if (data.content && Array.isArray(data.content)) {
+      for (var i = 0; i < data.content.length; i++) {
+        if (data.content[i].type === 'text') text += data.content[i].text;
+      }
+    }
+    if (!text) throw new Error('La réponse de l\'API est vide.');
+
+    var formeLabel = selectedForme ? selectedForme.charAt(0).toUpperCase() + selectedForme.slice(1) : 'Formulation';
+    var ageLabel = age ? ' · ' + age : '';
+
+    document.getElementById('resultWrap').innerHTML =
+      '<div class="result-card">' +
+        '<div class="result-head">' +
+          '<div class="result-head-icon"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 1-2-2V9m0 0h18"/></svg></div>' +
+          '<div class="result-head-text">' +
+            '<div class="result-head-title">' + formeLabel + ageLabel + '</div>' +
+            '<div class="result-head-sub">' + (symptome.length > 60 ? symptome.slice(0, 60) + '…' : symptome) + '</div>' +
+          '</div>' +
+          '<span class="result-badge">&#10003; Générée</span>' +
+        '</div>' +
+        '<div class="result-body"><div class="result-text">' + escHtml(text) + '</div></div>' +
+      '</div>';
+
+  } catch(err) {
+    document.getElementById('resultWrap').innerHTML =
+      '<div class="alert alert-err">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>' +
+        '<span><strong>Erreur API :</strong> ' + err.message + '</span>' +
+      '</div>';
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function showErr(msg) {
+  var existing = document.getElementById('inline-err');
+  if (existing) existing.remove();
+  var div = document.createElement('div');
+  div.id = 'inline-err';
+  div.className = 'alert alert-err';
+  div.style.marginTop = '0.75rem';
+  div.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>' + msg + '</span>';
+  document.querySelector('.cta-row').after(div);
+  setTimeout(function() { if (div.parentNode) div.remove(); }, 5000);
+}
+</script>
+</body>
+</html>
